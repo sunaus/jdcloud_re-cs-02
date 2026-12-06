@@ -8,6 +8,14 @@
 CONFIG_TARGET_qualcommax_ipq60xx=y
 CONFIG_TARGET_qualcommax_ipq60xx_DEVICE_jdcloud_re-cs-02=y
 
+## 6 MiB kernel partition (KERNEL_SIZE := 6144k). With the common config the
+## 7.3.7 FIT kernel is over 6.4 MB. Ported from upstream d583105
+## (devices/ipq60xx-6m-kernel/config): REGULAR stack protector, Rust off.
+CONFIG_KERNEL_CC_STACKPROTECTOR_STRONG=n
+CONFIG_KERNEL_CC_STACKPROTECTOR_REGULAR=y
+CONFIG_RUST_TOOLCHAINOPTS=y
+# CONFIG_KERNEL_RUST is not set
+
 ## Local choices kept here rather than in devices/common/config, so upstream
 ## merges do not conflict: dropbear instead of OpenSSH, and SQM left out
 ## (install sqm-scripts + luci-app-sqm later if wanted; hw_ppe.qos is only
