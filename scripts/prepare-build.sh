@@ -104,6 +104,22 @@ for p in "$BUILDER_REPO/patches/tree/$VARIANT"/*.patch; do
 done
 shopt -u nullglob
 
+# 1c. Drop the IPQ6018 CPRv4 cpufreq/DTS patches. RE-CS-02 disables the RPM
+#     (no MP5496), so apc_cpr has no vdd-supply: 0135 turns the CPU OPPs into
+#     CPR levels and 0134 makes qcom-cpufreq-nvmem attach the cpr domain, and
+#     cpufreq then fails with -110 (no cpu0/cpufreq). Removing both restores
+#     the opp-microvolt based OPP table. Missing files are skipped, so this
+#     is safe to re-run and once upstream fixes it.
+for name in \
+  0134-cpufreq-qcom-attach-CPRv4-domain-for-IPQ6018.patch \
+  0135-arm64-dts-qcom-ipq6018-add-APSS-CPRv4.patch; do
+  for f in target/linux/qualcommax/patches-*/"$name"; do
+    [[ -e "$f" ]] || continue
+    log::info "Dropping $f"
+    rm -f -- "$f"
+  done
+done
+
 # 2. Assemble .config from the common + device configs, then resolve.
 log::info "Assembling .config from ${CONFIGS[*]#"$BUILDER_REPO"/}"
 cat "${CONFIGS[@]}" >.config
